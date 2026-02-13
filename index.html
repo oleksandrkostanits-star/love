@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мы вместе</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffb6c1, #ffe4e1);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+        }
+
+        .photo {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #ff4d6d;
+            min-height: 200px;
+            object-fit: cover;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.6);
+            transition: box-shadow 0.5s ease;
+        }
+
+        .photo:hover {
+            box-shadow: 0 0 60px rgba(255, 77, 109, 0.8);
+        }
+
+        h1 { 
+            margin: 10px 0; 
+            color: #ff4d6d; 
+        }
+
+        #timer { 
+            font-size: 20px; 
+            font-weight: bold; 
+            color: #333; 
+        }
+
+        button {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #loveText {
+            display: none;
+            font-size: 22px;
+            color: #ff4d6d;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* Сердечки */
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff4d6d;
+            animation: floatUp 4s linear infinite;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-800px) scale(1.5); opacity: 0; }
+        }
+
+        /* Воспоминания */
+        .memories-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .memory {
+            width: 180px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .memory img {
+            width: 100%;
+            height: 180px;          
+            object-fit: cover;     
+            border-radius: 15px;
+            border: 2px solid #ff4d6d;
+            box-shadow: 0 0 20px rgba(255,77,109,0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .memory img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255,77,109,0.8);
+        }
+
+        .memory p {
+            font-size: 14px;
+            margin-top: 5px;
+            color: #333;
+        }
+
+        /* Блестящие точки */
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, #fff, rgba(255,255,255,0));
+            border-radius: 50%;
+            pointer-events: none;
+            user-select: none;
+            animation: sparkleMove 5s linear infinite, sparkleBlink 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkleMove {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-300px) translateX(50px) scale(0.5); opacity: 0; }
+        }
+
+        @keyframes sparkleBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Лайтбокс для увеличения фото */
+        #lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(255,77,109,0.8);
+            transition: transform 0.3s;
+        }
+
+        #lightbox img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Видео */
+  .videos-grid {
+    display: flex;         
+    flex-wrap: wrap;        
+    gap: 15px;
+    justify-content: center;
+}
+
+        .video-card {
+            text-align: center;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255,77,109,0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .video-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(255,77,109,0.8);
+        }
+
+        .video-card p {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+.video-card video {
+    width: 100%;
+    height: 260px;      
+    object-fit: cover; 
+    border-radius: 12px;
+}
+
+video:fullscreen {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+/* Обновленный Таймлайн */
+.timeline {
+    position: relative;
+    max-width: 1000px;
+    margin: 100px auto;
+    padding: 40px 0;
+}
+
+/* --- Стили Хронологии (Timeline) - ОБНОВЛЕННЫЕ --- */
+.timeline {
+    position: relative;
+    max-width: 1000px;
+    margin: 80px auto;
+    padding: 20px 0;
+}
+
+/* Центральная линия (Позвоночник) */
+.timeline::after {
+    content: '';
+    position: absolute;
+    width: 2px; /* Тонкая изящная линия */
+    /* Градиент: прозрачный -> розовый -> прозрачный */
+    background: linear-gradient(to bottom, transparent, #ffb6c1 20%, #ff4d6d 50%, #ffb6c1 80%, transparent);
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 15px rgba(255, 77, 109, 0.6); /* Красивое свечение */
+    z-index: 0;
+}
+
+/* Контейнер события */
+.timeline-event {
+    position: relative;
+    width: 50%;
+    padding: 10px 40px; /* Отступы от линии */
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 1;
+}
+
+/* Направления блоков */
+.timeline-event.left { left: 0; text-align: right; }
+.timeline-event.right { left: 50%; text-align: left; }
+
+/* ТОЧКИ на линии (Вместо сердечек) */
+.timeline-event::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background-color: #fff; /* Белая серединка */
+    border: 3px solid #ffb6c1; /* Розовая обводка */
+    border-radius: 50%;
+    top: 28px; /* Выравнивание по верхнему краю карточки */
+    z-index: 10;
+    box-shadow: 0 0 0 4px rgba(255, 182, 193, 0.2); /* Едва заметный ореол */
+    transition: all 0.3s ease;
+}
+
+/* Позиционирование точек */
+.timeline-event.left::before { right: -10px; } /* Центрируем на линии 2px */
+.timeline-event.right::before { left: -10px; }
+
+/* Эффект при наведении на блок: точка загорается */
+.timeline-event:hover::before {
+    background-color: #ff4d6d;
+    border-color: #fff;
+    transform: scale(1.3);
+    box-shadow: 0 0 15px rgba(255, 77, 109, 0.8);
+}
+
+/* Карточки с текстом (Glassmorphism) */
+.timeline-event .content {
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.85); /* Чуть больше прозрачности */
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); /* Очень мягкая тень */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Ховер эффект для карточки */
+.timeline-event .content:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(255, 77, 109, 0.15);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.timeline-event .content h3 {
+    margin: 0 0 10px;
+    color: #ff4d6d;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.timeline-event .content p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.5;
+}
+
+/* Класс для JS анимации появления */
+.timeline-event.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- Адаптация для мобильных (Телефоны) --- */
+@media (max-width: 768px) {
+    /* Линия сдвигается влево */
+    .timeline::after {
+        left: 30px; 
+    }
+    
+    /* Блоки растягиваются на всю ширину справа от линии */
+    .timeline-event {
+        width: 100%;
+        padding-left: 70px; /* Место под линию */
+        padding-right: 20px;
+        text-align: left !important; /* Весь текст слева */
+    }
+    
+    /* Сбрасываем позиционирование left/right */
+    .timeline-event.left, .timeline-event.right {
+        left: 0;
+    }
+    
+    /* Точки всегда слева на линии */
+    .timeline-event.left::before, 
+    .timeline-event.right::before {
+        left: 20px; /* 30px (линия) - 10px (половина точки) */
+        right: auto;
+    }
+    
+    /* Немного уменьшаем шрифт на телефоне */
+    .timeline-event .content {
+        padding: 15px 20px;
+    }
+}
+
+/* --- Эффект магических искр --- */
+.sparkle-particle {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    animation: sparkle-fly 0.8s ease-out forwards;
+}
+
+@keyframes sparkle-fly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* --- Адаптация для мобильных --- */
+@media (max-width: 768px) {
+    .timeline::after { left: 31px; }
+    
+    .timeline-event {
+        width: 100%;
+        left: 0 !important;
+        padding-left: 70px;
+        padding-right: 20px;
+        text-align: left !important;
+    }
+    
+    .timeline-event.left::before, 
+    .timeline-event.right::before {
+        left: 15px; /* Выравнивание сердечка по линии слева */
+        right: auto;
+    }
+}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap');
+/* --- Секция "Наша история" --- */
+.story-container {
+    max-width: 800px;
+    margin: 30px auto;
+    background: rgba(245, 240, 230, 0.95); /* старый желтоватый фон */
+    padding: 40px 50px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    line-height: 1.8;
+    font-size: 18px;
+    color: #5a3e2b; /* чуть темнее для лучшей читаемости */
+    position: relative;
+    font-family: "Garamond", "Times New Roman", serif; /* рукописный стиль */
+}
+
+/* Абзацы — чуть контрастнее */
+.story-container p {
+    margin-bottom: 20px;
+    text-indent: 30px;
+    color: #5a3e2b; /* читаемее на пергаменте */
+}
+
+/* Заголовок */
+.story-container h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+    color: #8b0000; /* глубокий красный */
+}
+
+/* Появление и увеличение заголовка */
+@keyframes titleAppear {
+    0% {opacity: 0; transform: scale(0.8);}
+    100% {opacity: 1; transform: scale(1);}
+}
+
+/* Иконка рыцаря/принцессы рядом с заголовком */
+.story-container h1::after {
+    content: " 👸"; /* можно заменить на 🏰 или 🐦 */
+    display: inline-block;
+    margin-left: 10px;
+    animation: floatIcon 2s ease-in-out infinite alternate;
+}
+
+/* Лёгкое покачивание иконки */
+@keyframes floatIcon {
+    0% { transform: translateY(0);}
+    100% { transform: translateY(-5px);}
+}
+/* Плавное появление всей секции */
+@keyframes fadeInStory {
+    0% {opacity: 0; transform: translateY(20px);}
+    100% {opacity: 1; transform: translateY(0);}
+}
+
+/* Абзацы */
+.story-container p {
+    margin-bottom: 20px;
+    text-indent: 30px;
+}
+
+/* Заголовок */
+.story-container h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 30px;
+    color: #8b0000; /* глубокий красный для средневековой атмосферы */
+}
+
+/* Лёгкое свечение рамки */
+.story-container::before {
+    content: "";
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    right: -20px;
+    bottom: -20px;
+    border: 2px solid rgba(139,0,0,0.2);
+    border-radius: 25px;
+    pointer-events: none;
+}
+
+/* Анимация появления абзацев по очереди */
+.story-container p {
+    opacity: 0;
+    transform: translateY(15px);
+    animation: fadeInParagraph 1s ease forwards;
+}
+
+/* С каждым абзацем задержка через nth-child */
+.story-container p:nth-child(2) { animation-delay: 0.5s; }
+.story-container p:nth-child(3) { animation-delay: 1s; }
+.story-container p:nth-child(4) { animation-delay: 1.5s; }
+.story-container p:nth-child(5) { animation-delay: 2s; }
+.story-container p:nth-child(6) { animation-delay: 2.5s; }
+.story-container p:nth-child(7) { animation-delay: 3s; }
+.story-container p:nth-child(8) { animation-delay: 3.5s; }
+.story-container p:nth-child(9) { animation-delay: 4s; }
+
+@keyframes fadeInParagraph {
+    0% {opacity: 0; transform: translateY(15px);}
+    100% {opacity: 1; transform: translateY(0);}
+}
+.sparkle-particle {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    background: #ffb6c1;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1000;
+    animation: sparkle-fly 0.8s ease-out forwards;
+}
+
+@keyframes sparkle-fly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+
+.game-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ff4d6d;
+    margin-bottom: 10px;
+}
+
+/* Игровое поле */
+#game-field {
+    width: 100%;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.1); /* Полупрозрачный фон */
+    border: 3px dashed #ffb3c1;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden; /* Чтобы фото не вылезали за пределы */
+    cursor: crosshair;
+}
+
+/* Экран старта */
+#start-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    border-radius: 15px;
+    z-index: 10;
+    width: 80%;
+}
+
+#start-screen button {
+    background: #ff4d6d;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.2s;
+}
+
+#start-screen button:hover {
+    transform: scale(1.05);
+    background: #e01e45;
+}
+
+/* Стили падающих объектов */
+.falling-item {
+    position: absolute;
+    width: 70px;  /* Размер фото */
+    height: 70px;
+    border-radius: 50%; /* Круглые фото */
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+    user-select: none;
+    top: -80px; /* Начальная позиция выше экрана */
+}
+
+/* Особый стиль для "плохого" объекта */
+.bad-item {
+    border-color: #555 !important;
+    border-radius: 10px !important; /* Квадратный со скруглением */
+}
+
+/* Анимация падения */
+@keyframes fallDown {
+    0% { top: -80px; transform: rotate(0deg); }
+    100% { top: 550px; transform: rotate(360deg); }
+}
+.secret-star {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.secret-star:hover {
+    transform: scale(1.3);
+    color: #ff4d6d;
+}
+ #secret-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 25px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(255, 77, 109, 0.5);
+    text-align: center;
+    color: #ff4d6d;
+    font-size: 20px;
+    font-weight: bold;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#secret-popup.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.navBtn.active {
+    background: white;
+    color: #ff4d6d;
+    font-weight: bold;
+    box-shadow: 0 0 15px rgba(255,77,109,0.6);
+    transform: scale(1.05);
+}
+.section {
+    opacity: 0;
+    z-index: 5;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.section.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.memory:hover,
+.video-card:hover,
+.timeline-event .content:hover {
+    transform: translateY(-8px);
+}
+/* --- Контейнер квиза --- */
+#quiz-content {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #fff0f5;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    font-family: 'Arial', sans-serif;
+    color: #333;
+    transition: all 0.3s ease;
+}
+
+/* Параграфы и заголовки внутри квиза */
+#quiz-content p {
+    font-size: 18px;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+/* --- Кнопки опций и открытые ответы --- */
+.quiz-option, #submit-open {
+    display: block;
+    width: 100%;
+    padding: 12px 20px;
+    margin: 8px 0;
+    font-size: 16px;
+    background-color: #ffb6c1;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+}
+
+.quiz-option:hover, #submit-open:hover {
+    background-color: #ff69b4;
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px rgba(255,105,180,0.4);
+}
+
+/* Поле открытого ответа */
+#open-answer {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+/* Полужирный текст внутри параграфов */
+#quiz-content p b {
+    color: #c71585;
+}
+
+/* --- Результаты квиза --- */
+.quiz-results {
+    margin-top: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, #ffe4e1, #ffb6c1);
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(255,77,109,0.3);
+    font-size: 16px;
+    color: #333;
+    animation: fadeIn 0.6s ease forwards;
+}
+
+/* Заголовок баллов */
+.quiz-score {
+    font-size: 20px;
+    font-weight: bold;
+    color: #c71585;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+/* Карточки с вопросами и ответами */
+.quiz-question-card {
+    margin-bottom: 15px;
+    padding: 15px 20px;
+    background-color: #fff8f8;
+    border-radius: 12px;
+    border: 1px solid #ffb6c1;
+    box-shadow: 0 3px 10px rgba(255,77,109,0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Зеленая карточка для правильного ответа */
+.quiz-question-card.correct {
+    border-color: #32cd32;
+    background-color: #e0fff0;
+}
+
+/* Красная карточка для неправильного ответа */
+.quiz-question-card.incorrect {
+    border-color: #ff4d4d;
+    background-color: #ffe0e0;
+}
+
+/* Текст вопросов внутри карточек */
+.quiz-question-card p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+/* Выделение правильного ответа */
+.quiz-answer {
+    font-weight: bold;
+    color: #ff4d6d;
+}
+
+/* Открытые ответы */
+.quiz-open-answer {
+    font-style: italic;
+    color: #8b0000;
+    margin-top: 5px;
+}
+
+/* Анимация появления */
+@keyframes fadeIn {
+    0% {opacity: 0; transform: translateY(10px);}
+    100% {opacity: 1; transform: translateY(0);}
+}
+
+.container {
+    margin: 120px auto;
+}
+
+.section {
+    margin-top: 120px;
+}
+
+
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <div class="nav">
+        <button class="navBtn" data-target="main">Главная</button>
+        <button class="navBtn" data-target="memories">Воспоминания</button>
+        <button class="navBtn" data-target="videos">Видео</button>
+        <button class="navBtn" data-target="timeline">Хронология</button>
+        <button class="navBtn" data-target="story">Наша история</button>
+        <button class="navBtn" data-target="game">Игра</button>
+        <button class="navBtn" data-target="quiz">Вопросики</button>
+    </div>
+
+    <!-- Главная -->
+    <div class="container">
+        <img src="photo.jpg" alt="Наша фотография" class="photo">
+        <h1>Мы вместе уже</h1>
+        <div id="timer">Загрузка...</div>
+        <button id="loveBtn">Нажми</button>
+        <p id="loveText">Я тебя люблю 💖</p>
+    </div>
+
+    <div id="secret-popup">
+      <p id="secret-text"></p>
+   </div>
+
+    <!-- Воспоминания -->
+    <div id="memories" class="section" style="display:none;">
+        <div class="memories-grid">
+            <div class="memory">
+                <img src="memory1.jpg" alt="Лето 2024" class="photo">
+                <p>Лето 2024 ☀️ Наши первые летние моменты вместе 💖</p>
+            </div>
+            <div class="memory">
+                <img src="memory2.jpg" alt="Зима 2024" class="photo">
+                <p>Зима 2024 ❄️ Наш первый Новый год вместе 💖</p>
+            </div>
+            <div class="memory">
+                <img src="memory3.jpg" alt="Лето 2025" class="photo">
+                <p>Лето 2025 🌴 Наша первая совместная поездка ✈️</p>
+            </div>
+            <div class="memory">
+                <img src="memory4.jpg" alt="Зима 2025" class="photo">
+                <p>Зима 2025 🌊 Прогулка по морю вместе 💙</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Видео -->
+   	
+<div id="videos" class="section" style="display:none;">
+    <div class="videos-grid">
+        <div class="video-card">
+            <video controls>
+                <source src="video1.mp4" type="video/mp4">
+                Видео не поддерживается 😢
+            </video>
+            <p>Видео №1 💖</p>
+        </div>
+
+        <div class="video-card">
+            <video controls>
+                <source src="video2.mp4" type="video/mp4">
+                Видео не поддерживается 😢
+            </video>
+            <p>Видео №2 ✨</p>
+        </div>
+
+        <div class="video-card">
+            <video controls>
+                <source src="video3.mp4" type="video/mp4">
+            </video>
+            <p>Видео №3 ✨</p>
+        </div>
+
+        <div class="video-card">
+            <video controls>
+                <source src="video4.mp4" type="video/mp4">
+            </video>
+            <p>Видео №4 💞</p>
+        </div>
+
+        <div class="video-card">
+            <video controls>
+                <source src="video5.mp4" type="video/mp4">
+            </video>
+            <p>Видео №5 💌</p>
+        </div>
+
+        <div class="video-card">
+            <video controls>
+                <source src="video6.mp4" type="video/mp4">
+            </video>
+            <p>Видео №6 🌹</p>
+        </div>
+    </div>
+</div>
+
+<!-- Хронология -->
+<div id="timeline" class="section" style="display:none;">
+    <div class="timeline">
+        
+        <div class="timeline-event left">
+            <div class="content">
+                <h3>13 июля 2024</h3>
+                <p>Наш первый «Мэтч»! 💘 Начали переписку, которая изменила всё. Голуби едва успевали доставлять сообщения, а мы не могли наговориться.</p>
+            </div>
+        </div>
+
+        <div class="timeline-event right">
+            <div class="content">
+                <h3>Конец июля 2024</h3>
+                <p>Первая встреча на левом берегу. Волнение, улыбки и мгновенное понимание, что это только начало нашей большой истории. ✨</p>
+            </div>
+        </div>
+
+        <div class="timeline-event left">
+            <div class="content">
+                <h3>Осень 2024</h3>
+                <p>Километры между нами, но сердца рядом. 📱 Бесконечные видеозвонки, первые «Я тебя люблю» и чувство, что мы нашли друг друга, несмотря на расстояние.</p>
+            </div>
+        </div>
+
+        <div class="timeline-event right">
+            <div class="content">
+                <h3>Новый год 2025</h3>
+                <p>Путешествие через тридевять земель, чтобы встретить праздник вместе. Самая теплая зима в жизни, полная смеха и объятий. ❄️</p>
+            </div>
+        </div>
+
+        <div class="timeline-event left">
+            <div class="content">
+                <h3>Весна 2025</h3>
+                <p>В ожидании чуда. ✈️ Мы считали дни до отпуска, выбирали билеты и мечтали об Армении. Твоя поддержка грела меня даже через экран.</p>
+            </div>
+        </div>
+
+        <div class="timeline-event right">
+            <div class="content">
+                <h3>Лето 2025</h3>
+                <p>Армения! 🇦🇲 10 дней приключений, горного воздуха и бесконечного счастья вдвоем. Мы забыли обо всем мире, наслаждаясь друг другом.</p>
+            </div>
+        </div>
+
+        <div class="timeline-event left">
+            <div class="content">
+                <h3>Осень 2025</h3>
+                <p>Уютные вечера онлайн. 🎬 Совместные просмотры фильмов и долгие разговоры о будущем. Мы стали настоящей командой, преодолевающей любые преграды.</p>
+            </div>
+        </div>
+        
+        <div class="timeline-event right">
+            <div class="content">
+                <h3>14 февраля 2026</h3>
+                <p>Сегодня. Я всё так же сильно (и даже сильнее) люблю тебя! Ты — моя принцесса, и я счастлив быть твоим рыцарем. 🌹</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <!-- Лайтбокс для фото -->
+    <div id="lightbox">
+        <img src="" alt="Увеличенное фото">
+    </div>
+<!-- Наша история -->
+<div id="story" class="section" style="display:none;">
+    <div class="story-container">
+        <h1>Наша история</h1>
+        <p>Давным-давно, но всё же недавно, я собирался вернуться в свои земли - в Мариуполь. За несколько лун до пути решил посетить волшебный сайт Дайвинчик, не ведая, что это приведёт к чуду - просто желал скрасить дни до дороги.</p>
+        <p>И вот свершилось диво: 13 июля мы встретились в сети. С первых слов заговорили, смеялись, делились радостью и мыслями. Каждый день мы переписывались - по голубям, что носили наши слова сквозь небеса, узнавая души друг друга и предчувствуя предстоящие встречи.</p>
+        <p>Спустя несколько недель мы впервые встретились в реальном мире, на левом берегу Мариуполя. Первые прогулки были с друзьями - я, она, её двоюродный брат и мой товарищ. Но вскоре мы начали бродить вдвоём. Морской бриз, тихие улочки, прогулки по городу, совместные трапезы - всё это наполняло сердца радостью и смехом.
+        <span class="secret-star" data-text="Этот день я никогда не забуду 💖">⭐</span> 
+        </p>
+        <p>В этот период мы начали встречаться. Моё сердце было с ней, её сердце - со мной. Скоро я удалился в Германию, но расстояние не смогло разлучить наши души. Мы продолжали общаться по голубям и письмам, мириться после разногласий, искать согласие и укреплять нашу связь.</p>
+        <p>На Новый год 2025 года я отправился к ней, преодолев путь за три девять земель. Первые дни мы проводили вместе, ходили по городу, смеялись и радовались каждому мгновению общения. Мы встретили Новый год вместе, делились радостью, разговорами и мечтами о грядущих днях.</p>
+        <p>Летом 2025 года мы путешествовали в далёкую страну - Армению. Я прилетел из Германии, она с матушкой из Мариуполя. Десять дней были полны чудес. Мы шагали по центру городов, посещали таверны и рестораны, по дорогам скитались в экстрим-парки, купались в бассейнах, ходили на экскурсии. Каждое мгновение было словно страница древней книги, что писали два сердца.</p>
+        <p>Потом вновь наступила разлука, но наши сердца оставались близки. Мы переписывались по голубям, планировали новые встречи, мирились после споров и радовались каждому дню.</p>
+        <p>Зима 2026 года вновь подарила нам встречи, прогулки, смех и радость. Мы бродили вместе с друзьями, вкушали радости простых мгновений и открывали новые страницы нашей сказки.</p>
+        <p>И вот теперь, несмотря на расстояние, наша история продолжается. Она - моя прекрасная принцесса, я - её верный рыцарь. Каждая встреча, каждое письмо по голубям, каждое странствие через тридевять земель - малое чудо, что мы творим вместе, день за днём, под небом и ветром, как в древние времена.</p>
+    </div>
+</div>
+<div id="game" class="section" style="display:none;">
+    <div class="game-header">
+       <h2> Лови наши моменты! ❤️ <h2>
+        <div class="game-stats">
+            <p>Счёт: <span id="score-board">0</span></p>
+            <p>Время: <span id="timer-board">30</span> сек</p>
+        </div>
+    </div>
+
+    <div id="game-field">
+        <div id="start-screen">
+            <p>Лови наши фото и бонусы!</p>
+            <p>⚠️ Избегай "Расстояния" (bad.png)</p>
+            <button onclick="startGame()">Начать игру</button>
+        </div>
+    </div>
+</div>
+
+<!-- Вопросики -->
+<div id="quiz" class="section" style="display:none;">
+    <div class="quiz-container">
+        <h1>Вопросики 💖</h1>
+        <div id="quiz-content">
+            <p>Готова проверить свои знания о нас? 😘</p>
+            <button id="start-quiz-btn">Начать квиз</button>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+   // --- 1. Таймер (Твоя логика) ---
+const startDate = new Date(2024, 6, 31, 0, 0, 0);
+// --- 1. Объявляем все аудио ---
+const clickSound = new Audio("click.mp3");
+const startSound = new Audio('start.mp3');
+const endSound = new Audio('end.mp3');
+const storyBg = new Audio("story-bg.mp3");
+storyBg.loop = true;
+storyBg.volume = 0.04;
+
+// --- 2. Функции плавного включения и выключения музыки ---
+function fadeInAudio(audio, targetVolume = 0.04, step = 0.01, interval = 50) {
+    audio.volume = 0;
+    audio.play();
+    const fade = setInterval(() => {
+        if (audio.volume < targetVolume) {
+            audio.volume = Math.min(audio.volume + step, targetVolume);
+        } else {
+            clearInterval(fade);
+        }
+    }, interval);
+}
+
+function fadeOutAudio(audio, step = 0.01, interval = 50) {
+    const fade = setInterval(() => {
+        if (audio.volume > 0) {
+            audio.volume = Math.max(audio.volume - step, 0);
+        } else {
+            audio.pause();
+            audio.currentTime = 0;
+            clearInterval(fade);
+        }
+    }, interval);
+}
+
+
+function updateTimer() {
+    const now = new Date();
+    const diff = now - startDate;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    const timerElement = document.getElementById("timer");
+    if (timerElement) {
+        timerElement.innerText = `${days} дней ${hours} часов ${minutes} минут ${seconds} секунд 💖`;
+    }
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
+
+// --- 2. Кнопка "Я тебя люблю" и сердечки ---
+const loveBtn = document.getElementById("loveBtn");
+const loveText = document.getElementById("loveText");
+
+if (loveBtn) {
+    loveBtn.addEventListener("click", () => {
+        clickSound.play();
+        loveText.style.display = "block";
+        loveBtn.style.display = "none";
+        createHearts(20);
+    });
+}
+
+function createHearts(num) {
+    for (let i = 0; i < num; i++) {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerText = "💖";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.fontSize = (10 + Math.random() * 30) + "px";
+        heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }
+}
+
+// --- 3. Навигация и Секции ---
+const navButtons = document.querySelectorAll(".navBtn");
+const sections = document.querySelectorAll(".section");
+const mainContainer = document.querySelector('.container');
+
+let storyMusicStarted = false;
+navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        navButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const navClick = clickSound.cloneNode(); 
+        navClick.play();
+
+        const target = btn.getAttribute("data-target");
+
+sections.forEach(sec => {
+    if (sec.id === target) {
+        sec.style.display = "block";
+        setTimeout(() => {
+            sec.classList.add("visible");
+        }, 10);
+    } else {
+        sec.classList.remove("visible");
+        sec.style.display = "none";
+    }
+});
+
+
+        if (mainContainer) {
+            mainContainer.style.display = target === 'main' ? 'block' : 'none';
+        }
+
+        if (target === 'timeline') {
+            setTimeout(showTimelineEvents, 100);
+        }
+
+        if (target === 'game') {
+            endGame();
+        }
+
+        // --- фон для истории ---
+        if (target === 'story') {
+            if (!storyMusicStarted) {
+                fadeInAudio(storyBg);
+                storyMusicStarted = true;
+            } else {
+                storyBg.play(); // просто продолжить, если уже запускали
+            }
+        } else {
+            fadeOutAudio(storyBg);
+        }
+    });
+});
+
+// --- 4. Анимация Таймлайна при скролле ---
+function showTimelineEvents() {
+    const events = document.querySelectorAll('.timeline-event');
+    const triggerBottom = window.innerHeight * 0.85;
+
+    events.forEach(event => {
+        const eventTop = event.getBoundingClientRect().top;
+        if (eventTop < triggerBottom) {
+            event.classList.add('show');
+        }
+    });
+}
+
+window.addEventListener('scroll', showTimelineEvents);
+
+// --- 5. Магические искры при наведении на события ---
+function initSparkleEffect() {
+    document.querySelectorAll('.timeline-event .content').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                createSparkle(e.clientX, e.clientY);
+            }
+        });
+    });
+}
+
+function createSparkle(x, y) {
+    const p = document.createElement('div');
+    p.classList.add('sparkle-particle');
+    
+    const dx = (Math.random() - 0.5) * 120 + 'px';
+    const dy = (Math.random() - 0.5) * 120 + 'px';
+    p.style.setProperty('--dx', dx);
+    p.style.setProperty('--dy', dy);
+    
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    
+    const colors = ['#ffb6c1', '#ffc0cb', '#ff4d6d', '#ffffff'];
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+}
+
+// Инициализируем эффект искр сразу
+initSparkleEffect();
+
+// --- 6. Лайтбокс и Блестящие точки в воспоминаниях (Твоя логика) ---
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = lightbox ? lightbox.querySelector("img") : null;
+
+document.querySelectorAll(".memory img").forEach(img => {
+    img.addEventListener("click", () => {
+        if (lightbox && lightboxImg) {
+            lightbox.style.display = "flex";
+            lightboxImg.src = img.src;
+        }
+    });
+});
+
+if (lightbox) {
+    lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.style.display = "none";
+    });
+}
+
+// Постоянные блестки в разделе "Воспоминания"
+setInterval(() => {
+    const memoriesSec = document.getElementById("memories");
+    if (memoriesSec && memoriesSec.style.display === "block") {
+        createMemorySparkles(5);
+    }
+}, 2000);
+
+function createMemorySparkles(num) {
+    const memoriesSection = document.getElementById("memories");
+    for (let i = 0; i < num; i++) {
+        const sparkle = document.createElement("div");
+        sparkle.classList.add("sparkle");
+        sparkle.style.left = Math.random() * window.innerWidth + "px";
+        sparkle.style.top = (window.scrollY + Math.random() * window.innerHeight) + "px";
+        sparkle.style.animationDuration = (4 + Math.random() * 3) + "s";
+        memoriesSection.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 7000);
+    }
+}
+// Переменные игры
+let score = 0;
+let timeLeft = 30;
+let gameInterval;
+let timerInterval;
+let isPlaying = false;
+
+// Конфигурация твоих файлов
+const gameItems = [
+    // Обычные фото (Шанс выпадения высокий)
+    { src: 'me.jpg', score: 10, type: 'normal' },
+    { src: 'her.jpg', score: 10, type: 'normal' },
+    
+    // Бонусы (Шанс чуть ниже)
+    { src: 'bonus1.jpg', score: 20, type: 'bonus' },
+    { src: 'bonus2.jpg', score: 20, type: 'bonus' },
+    { src: 'bonus3.jpg', score: 20, type: 'bonus' },
+    { src: 'bonus4.jpg', score: 20, type: 'bonus' },
+
+    // Супер приз (Редкий)
+    { src: 'special.jpg', score: 50, type: 'gold' },
+
+    // Плохой объект (Отнимает очки)
+    { src: 'bad.png', score: -20, type: 'bad' }
+];
+
+function startGame() {
+    if (isPlaying) return;
+    isPlaying = true;
+    startSound.play();
+    score = 0;
+    timeLeft = 30;
+    
+    // Сброс интерфейса
+    document.getElementById('score-board').innerText = score;
+    document.getElementById('timer-board').innerText = timeLeft;
+    document.getElementById('start-screen').style.display = 'none';
+
+    // Запуск таймеров
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer-board').innerText = timeLeft;
+        if (timeLeft <= 0) endGame();
+    }, 1000);
+
+    // Создание объектов каждые 600мс
+    gameInterval = setInterval(spawnItem, 600);
+}
+
+function spawnItem() {
+    const field = document.getElementById('game-field');
+    const itemData = gameItems[Math.floor(Math.random() * gameItems.length)];
+    
+    const img = document.createElement('img');
+    img.src = itemData.src;
+    img.className = 'falling-item';
+    
+    // Если это "плохой" объект, добавим спец класс для стилей
+    if (itemData.type === 'bad') {
+        img.classList.add('bad-item');
+    }
+
+    // Случайная позиция по горизонтали
+    // Вычитаем 70px (ширину картинки), чтобы не вылезала вправо
+    const randomLeft = Math.floor(Math.random() * (field.offsetWidth - 70));
+    img.style.left = randomLeft + 'px';
+
+    // Случайная скорость падения (от 2 до 5 секунд)
+    const duration = Math.random() * 3 + 2; 
+    img.style.animation = `fallDown ${duration}s linear forwards`;
+
+    // Обработка клика
+    img.onclick = function() {
+        // Обновляем счет
+        score += itemData.score;
+        document.getElementById('score-board').innerText = score;
+        
+        // Визуальный эффект при клике (увеличение и исчезновение)
+        img.style.transition = "transform 0.2s, opacity 0.2s";
+        img.style.transform = "scale(1.5)";
+        img.style.opacity = "0";
+
+        // Удаляем элемент через 200мс
+        setTimeout(() => img.remove(), 200);
+    };
+
+    // Удаление, если упал и не поймали
+    img.addEventListener('animationend', () => {
+        img.remove();
+    });
+
+    field.appendChild(img);
+}
+
+document.querySelectorAll('.secret-star').forEach(el => {
+    el.addEventListener('click', () => {
+        const msg = el.dataset.text;
+
+        // Показать наш кастомный попап
+        const popup = document.getElementById('secret-popup');
+        const popupText = document.getElementById('secret-text');
+        popupText.innerText = msg;
+        popup.classList.add('show');
+
+        // Проиграть звук
+        clickSound.cloneNode().play();
+
+        // Через 2 секунды скрыть
+        setTimeout(() => {
+            popup.classList.remove('show');
+        }, 2000);
+    });
+});
+
+document.querySelector('.navBtn[data-target="main"]').classList.add("active");
+
+const quizData = [
+    {
+        question: "Какого числа мы встретились первый раз в жизни?",
+        options: [
+            { text: "23 июля", correct: false },
+            { text: "24 июля", correct: false },
+            { text: "25 июля", correct: true },
+            { text: "27 июля", correct: false }
+        ]
+    },
+    {
+        question: "Где я предложил тебе встречаться?",
+        options: [
+            { text: "В Приморском парке", correct: false },
+            { text: "На набережной на качеле", correct: true },
+            { text: "На пирсе", correct: false },
+            { text: "У меня дома", correct: false }
+        ]
+    },
+    {
+        question: "Какого числа мы встретились летом 2025 года?",
+        options: [
+            { text: "26 июня", correct: false },
+            { text: "27 июня", correct: false },
+            { text: "28 июня", correct: false },
+            { text: "29 июня", correct: true }
+        ]
+    },
+    {
+        question: "Правда или миф: Я чаще думаю о тебе, чем ты обо мне",
+        options: [
+            { text: "Правда", correct: true },
+            { text: "Миф", correct: false }
+        ]
+    },
+    {
+        question: "Правда или миф: Я бы смог прожить без твоего сообщения неделю",
+        options: [
+            { text: "Правда", correct: false },
+            { text: "Миф", correct: true }
+        ]
+    },
+    { question: "Что во мне тебе нравится больше всего?", open: true },
+    { question: "Как ты видишь нас через пять лет?", open: true },
+    { question: "Что ты боишься мне сказать?", open: true }
+];
+
+let quizScore = 0;
+let currentQuestion = 0;
+
+const startQuizBtn = document.getElementById('start-quiz-btn');
+const quizContent = document.getElementById('quiz-content');
+
+startQuizBtn.addEventListener('click', () => {
+    showQuestion(currentQuestion);
+});
+
+function showQuestion(index) {
+    const q = quizData[index];
+    let html = `<p><b>Вопрос ${index + 1}:</b> ${q.question}</p>`;
+
+    if (q.open) {
+        // Открытый вопрос
+        html += `<input type="text" id="open-answer" placeholder="Напиши свой ответ" style="width: 80%; padding: 5px;"><br>`;
+        html += `<button id="submit-open">Ответить</button>`;
+        quizContent.innerHTML = html;
+
+        document.getElementById('submit-open').addEventListener('click', () => {
+            const answer = document.getElementById('open-answer').value.trim();
+            q.userAnswer = answer || "—"; // сохраняем ответ
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                showQuestion(currentQuestion);
+            } else {
+                showResults();
+            }
+        });
+
+    } else {
+        // Вопрос с вариантами
+        q.options.forEach(opt => {
+            html += `<button class="quiz-option" data-correct="${opt.correct}">${opt.text}</button><br>`;
+        });
+        quizContent.innerHTML = html;
+
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const isCorrect = e.target.dataset.correct === 'true';
+                if (isCorrect) quizScore++;
+                else quizScore--;
+
+                q.userAnswer = e.target.textContent; // сохраняем ответ
+
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    showQuestion(currentQuestion);
+                } else {
+                    showResults();
+                }
+            });
+        });
+    }
+}
+
+function showResults() {
+    quizContent.innerHTML = `
+        <p>Спасибо за ответы! 💖</p>
+        <button id="show-answers-btn">Посмотреть правильные ответы</button>
+    `;
+
+    document.getElementById('show-answers-btn').addEventListener('click', () => {
+        let html = `<h2 style="color:#ff4d6d; text-align:center;">Ваш результат: ${quizScore} / ${quizData.length}</h2>`;
+        html += `<div style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">`;
+
+        quizData.forEach((q, index) => {
+            html += `<div style="padding:15px; border-radius:15px; background:rgba(255,182,193,0.2); box-shadow:0 5px 15px rgba(255,77,109,0.1);">`;
+            html += `<p style="margin:0 0 10px; font-weight:bold; color:#c71585;">Вопрос ${index+1}: ${q.question}</p>`;
+
+            if (q.open) {
+                html += `<p style="margin:0 0 5px; color:#333;">Ваш ответ: <b>${q.userAnswer}</b></p>`;
+                html += `<p style="margin:0; color:#555; font-style:italic;">(Открытый вопрос — правильного ответа нет)</p>`;
+            } 
+           else {
+                q.options.forEach(opt => {
+                    const correct = opt.correct;
+                    const isSelected = opt.text === q.userAnswer;
+                    let bgColor = correct ? '#ffb6c1' : isSelected ? '#ff6961' : 'transparent';
+                    html += `<p style="margin:2px 0; padding:5px 10px; border-radius:10px; background:${bgColor}; color:#333;">
+                             ${opt.text} ${correct ? "✅" : ""} ${(!correct && isSelected) ? "❌" : ""}
+                             </p>`;
+                   
+                });
+            }
+
+            html += `</div>`;
+        });
+
+        html += `</div>`;
+        quizContent.innerHTML = html;
+    });
+}
+
+// --- Полноэкранный режим для видео ---
+document.querySelectorAll('.video-card video').forEach(video => {
+    video.addEventListener('click', () => {
+        // Проверяем поддержку браузером полноэкранного режима
+        if (video.requestFullscreen) {
+            video.requestFullscreen();
+        } else if (video.webkitRequestFullscreen) { // Safari
+            video.webkitRequestFullscreen();
+        } else if (video.msRequestFullscreen) { // IE11
+            video.msRequestFullscreen();
+        }
+    });
+});
+
+
+function endGame() {
+    isPlaying = false;
+    clearInterval(gameInterval);
+    clearInterval(timerInterval);
+     endSound.currentTime = 0;
+    endSound.play();
+    // Очистить поле
+    document.getElementById('game-field').innerHTML = `
+        <div id="start-screen">
+            <h3>Время вышло!</h3>
+            <p>Твой результат: <b>${score}</b> очков!</p>
+            <p>Ты собрала столько наших моментов! <br> Но главный приз — это я! ❤️</p>
+            <button onclick="startGame()">Сыграть еще раз</button>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>
